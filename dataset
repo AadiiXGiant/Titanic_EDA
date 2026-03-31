@@ -1,0 +1,83 @@
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# -----------------------------
+# STEP 1: Generate Dataset
+# -----------------------------
+np.random.seed(42)
+n = 1500
+
+data = {
+    'PassengerId': range(1, n + 1),
+    'Pclass': np.random.choice([1, 2, 3], size=n, p=[0.25, 0.25, 0.50]),
+    'Sex': np.random.choice(['male', 'female'], size=n, p=[0.6, 0.4]),
+    'Age': np.round(np.random.normal(30, 14, n), 1),
+    'SibSp': np.random.randint(0, 5, size=n),
+    'Parch': np.random.randint(0, 5, size=n),
+    'Fare': np.round(np.random.uniform(10, 100, n), 2),
+    'Embarked': np.random.choice(['C', 'Q', 'S'], size=n, p=[0.2, 0.1, 0.7])
+}
+
+df = pd.DataFrame(data)
+
+# Clean negative ages
+df['Age'] = df['Age'].apply(lambda x: abs(x) if x < 0 else x)
+
+# Create Survived column (pattern-based)
+df['Survived'] = (
+    (df['Sex'] == 'female') |
+    ((df['Pclass'] == 1) & (df['Fare'] > 50))
+).astype(int)
+
+# Save CSV
+df.to_csv("titanic_1500_rows.csv", index=False)
+print("✅ Dataset Generated & Saved!")
+
+# -----------------------------
+# STEP 2: Basic EDA
+# -----------------------------
+print("\n📊 Dataset Info:")
+print(df.info())
+
+print("\n📈 Statistical Summary:")
+print(df.describe())
+
+print("\n❓ Missing Values:")
+print(df.isnull().sum())
+
+# -----------------------------
+# STEP 3: Data Visualization
+# -----------------------------
+
+# Survival count
+sns.countplot(x='Survived', data=df)
+plt.title("Survival Count")
+plt.show()
+
+# Survival by Gender
+sns.countplot(x='Sex', hue='Survived', data=df)
+plt.title("Survival by Gender")
+plt.show()
+
+# Survival by Passenger Class
+sns.countplot(x='Pclass', hue='Survived', data=df)
+plt.title("Survival by Class")
+plt.show()
+
+# Age Distribution
+sns.histplot(df['Age'], kde=True)
+plt.title("Age Distribution")
+plt.show()
+
+# Fare Distribution
+sns.histplot(df['Fare'], kde=True)
+plt.title("Fare Distribution")
+plt.show()
+
+# Correlation Heatmap
+plt.figure(figsize=(8,6))
+sns.heatmap(df.corr(numeric_only=True), annot=True, cmap='coolwarm')
+plt.title("Correlation Matrix")
+plt.show()
